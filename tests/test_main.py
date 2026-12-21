@@ -104,3 +104,11 @@ def test_reconcile_requires_admin_key(monkeypatch) -> None:
             headers={"X-API-Key": "admin-key"},
         )
         assert response.status_code == 200
+
+
+def test_invalid_period_returns_clear_400() -> None:
+    add_run()
+    with TestClient(main_module.app) as client:
+        response = client.get("/api/summary?period=garbage")
+        assert response.status_code == 400
+        assert "YYYY-MM" in response.json()["detail"]

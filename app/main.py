@@ -7,7 +7,7 @@ from fastapi.responses import FileResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import delete, select
 
-from app.config import Settings
+from app.config import Settings, validate_period
 from app.db import Base, engine, get_db
 from app.ingest import ingest_files, load_source_rows, load_webhook_events, normalize
 from app.models import ExceptionRecord, ReconRun, WebhookEvent
@@ -63,6 +63,10 @@ def output_path(period: str) -> Path:
 
 
 def latest_run(db, period: str) -> ReconRun:
+    try:
+        validate_period(period)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
     run = db.execute(
         select(ReconRun)
         .where(ReconRun.period == period)
@@ -89,6 +93,10 @@ def health():
 
 @app.post("/periods/{period}/upload")
 async def upload(period: str, request: Request, db=Depends(get_db)):
+    try:
+        validate_period(period)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
     form = await request.form()
     require_admin(request, str(form.get("admin_api_key", "")))
     files = {}
@@ -108,6 +116,10 @@ def reconcile_endpoint(
     x_api_key: str | None = Header(None),
     db=Depends(get_db),
 ):
+    try:
+        validate_period(period)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
     require_admin(request, x_api_key)
     result = reconcile_period(db, period)
     return summary_payload(result)
