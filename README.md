@@ -38,3 +38,11 @@ Webhook requests require `X-Event-Id` and `X-Signature = hex(HMAC_SHA256(WEBHOOK
 The default local database is SQLite. Set `DATABASE_URL` for Postgres.
 
 `POST /periods/{period}/upload` and `POST /reconcile` require `ADMIN_API_KEY` through the `X-API-Key` header or the upload form field. Set `ADMIN_API_KEY` in `.env` and in Render's dashboard.
+
+## Live app
+
+- Dashboard: https://payment-reconciliation-z9h8.onrender.com/?period=2026-11
+- Webhook endpoint: https://payment-reconciliation-z9h8.onrender.com/webhooks/payments
+- Exceptions CSV: https://payment-reconciliation-z9h8.onrender.com/exceptions.csv?period=2026-11
+
+The app runs on Render's free tier, which sleeps after about 15 minutes without traffic. The first request after that can take around 50 seconds.
