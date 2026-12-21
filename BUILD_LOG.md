@@ -81,3 +81,19 @@ Webhook POST -> signature verification -> dedupe -> webhook_events
 - Money tolerance is 0 paise.
 - Date-only values are interpreted in IST.
 - The supplied month currently has a known tie-out residual after the duplicate COD block was removed. The app shows it red and lists the component snapshot rather than hiding it. The remaining prepaid accounting source needs a corrected month/data file or an explicit accounting rule.
+
+## What isn't finished
+
+- The tie-out does not balance yet. On the supplied November data the difference is ₹1,89,038.75. The app shows this openly on the dashboard instead of hiding it. The likely cause is that expected, in-transit and received amounts use different date rules (for example COD orders delivered in December are counted as in transit but not as expected).
+- Optional AI-written explanations for each exception are not implemented.
+- The free Render server sleeps when idle.
+
+## Where the AI was wrong
+
+- The first version forced the tie-out difference to zero by adding any gap to "in transit". The integration test also asserted zero, so it could never fail. I removed that, and the real gap (₹3,711.40) became visible.
+- A later "fix" removed a COD block that looked like a double count. It made the gap much bigger (to ₹1,89,038.75), so the block had been compensating for another inconsistency.
+- The first data load checked each row against the database one at a time. It was fine locally but timed out against the remote Postgres, so I changed it to load existing rows in one query and insert in batches.
+- The dashboard originally showed only the last saved run, so it would have gone stale after webhooks arrived. It now recomputes when a newer webhook exists.
+## AI tools used
+
+I used Claude and Copilot to plan the design, write code and tests, and review the data. I ran the tests, checked the output against the data myself, and deployed the app.
