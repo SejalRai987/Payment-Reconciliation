@@ -5,7 +5,7 @@ import csv
 import io
 import json
 
-from sqlalchemy import select
+from sqlalchemy import insert, select
 
 from app.config import IST
 from app.models import SourceRecord, WebhookEvent
@@ -151,20 +151,35 @@ def record_id(source: str, row: dict[str, str], index: int) -> str:
 def ingest_files(db, period: str, files: dict[str, bytes]) -> int:
     count = 0
     for source, content in files.items():
-        for index, row in enumerate(read_csv_bytes(content)):
-            rid = record_id(source, row, index)
-            existing = db.execute(
+        # One query loads everything already stored for this period and source.
+        # (Looking up each row separately took one network round trip per row,
+        # which was far too slow against a remote Postgres.)
+        existing = {
+            record.record_id: record
+            for record in db.execute(
                 select(SourceRecord).where(
                     SourceRecord.period == period,
                     SourceRecord.source == source,
-                    SourceRecord.record_id == rid,
                 )
-            ).scalar_one_or_none()
-            if existing:
-                existing.data = row
+            ).scalars()
+        }
+        new_rows: dict[str, dict[str, str]] = {}
+        for index, row in enumerate(read_csv_bytes(content)):
+            rid = record_id(source, row, index)
+            if rid in existing:
+                # Re-uploading the same file is safe: update only what changed.
+                if existing[rid].data != row:
+                    existing[rid].data = row
             else:
-                db.add(SourceRecord(period=period, source=source, record_id=rid, data=row))
+                new_rows[rid] = row  # a repeated id in one file keeps the last row
             count += 1
+        # Insert the new rows in a few large batches instead of one at a time.
+        items = [
+            {"period": period, "source": source, "record_id": rid, "data": row}
+            for rid, row in new_rows.items()
+        ]
+        for start in range(0, len(items), 1000):
+            db.execute(insert(SourceRecord), items[start:start + 1000])
     db.commit()
     return count
 
