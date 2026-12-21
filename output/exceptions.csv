@@ -1,0 +1,54 @@
+issue_type,order_id,payment_id,amount,explanation
+CHARGEBACK_LOSS,,disp_6STEu3KH9q,1797.75,Chargeback disp_6STEu3KH9q is open and has already been deducted from a settlement.
+CHARGEBACK_LOSS,,disp_9Cj2LNWA97,1198.00,Chargeback disp_9Cj2LNWA97 is lost and has not been deducted from a settlement.
+CHARGEBACK_LOSS,,disp_EFUpbNwich,499.00,Chargeback disp_EFUpbNwich is lost and has already been deducted from a settlement.
+CHARGEBACK_LOSS,,disp_XM2TMgwWuD,1124.25,Chargeback disp_XM2TMgwWuD is lost and has already been deducted from a settlement.
+CHARGEBACK_LOSS,,disp_aLQAB7RABV,1347.75,Chargeback disp_aLQAB7RABV is lost and has not been deducted from a settlement.
+REFUND_FAILED,PG101554,rfnd_uXdzDbns9XWt,448.20,Refund rfnd_uXdzDbns9XWt failed while order PG101554 is marked refunded.
+REFUND_FAILED,PG102478,rfnd_fECDNc6adAdP,549.00,Refund rfnd_fECDNc6adAdP failed while order PG102478 is marked refunded.
+REFUND_FAILED,PG104172,rfnd_mwzgrjmE2YpT,498.00,Refund rfnd_mwzgrjmE2YpT failed while order PG104172 is marked refunded.
+REFUND_FAILED,PG104189,rfnd_sfGP2HF2pVsJ,1198.50,Refund rfnd_sfGP2HF2pVsJ failed while order PG104189 is marked refunded.
+SETTLEMENT_NOT_IN_BANK,,setl_t7rhN3EfRde7,79720.43,Settlement batch setl_t7rhN3EfRde7 has no bank credit for UTR UTR231010945975.
+SETTLEMENT_SHORT_CREDIT,,84124710,250.00,"Settlement batch 84124710 has a bank credit of ₹23,383.04 instead of ₹23,633.04."
+COD_NOT_REMITTED,PG100100,PG100100,498.00,COD order PG100100 was delivered more than 10 days ago and has no courier remittance.
+COD_NOT_REMITTED,PG100388,PG100388,1499.00,COD order PG100388 was delivered more than 10 days ago and has no courier remittance.
+COD_NOT_REMITTED,PG101225,PG101225,2548.30,COD order PG101225 was delivered more than 10 days ago and has no courier remittance.
+COD_NOT_REMITTED,PG102113,PG102113,385.75,COD order PG102113 was delivered more than 10 days ago and has no courier remittance.
+COD_NOT_REMITTED,PG102702,PG102702,958.40,COD order PG102702 was delivered more than 10 days ago and has no courier remittance.
+COD_NOT_REMITTED,PG103598,PG103598,1598.00,COD order PG103598 was delivered more than 10 days ago and has no courier remittance.
+COD_NOT_REMITTED,PG104138,PG104138,559.20,COD order PG104138 was delivered more than 10 days ago and has no courier remittance.
+COD_NOT_REMITTED,PG104273,PG104273,678.30,COD order PG104273 was delivered more than 10 days ago and has no courier remittance.
+COD_NOT_REMITTED,PG104322,PG104322,528.20,COD order PG104322 was delivered more than 10 days ago and has no courier remittance.
+COD_NOT_REMITTED,PG104374,PG104374,878.40,COD order PG104374 was delivered more than 10 days ago and has no courier remittance.
+COD_SHORT_REMITTANCE,PG101333,642491485961,150.00,"AWB 642491485961 collected ₹1,348.50 but remitted ₹1,198.50."
+COD_SHORT_REMITTANCE,PG102367,027679918244,100.00,AWB 027679918244 collected ₹549.00 but remitted ₹449.00.
+COD_SHORT_REMITTANCE,PG103199,832420095410,100.00,AWB 832420095410 collected ₹799.00 but remitted ₹699.00.
+COD_SHORT_REMITTANCE,PG103552,629772916169,100.00,AWB 629772916169 collected ₹798.00 but remitted ₹698.00.
+COD_SHORT_REMITTANCE,PG104372,716892321711,100.00,AWB 716892321711 collected ₹899.00 but remitted ₹799.00.
+DUPLICATE_PAYMENT,PG100986,6205587187,719.20,Order PG100986 has 2 successful captures; the extra capture 6205587187 was not refunded.
+DUPLICATE_PAYMENT,PG101955,3800960584,1198.50,Order PG101955 has 2 successful captures; the extra capture 3800960584 was not refunded.
+DUPLICATE_PAYMENT,PG102291,8607803914,2427.30,Order PG102291 has 2 successful captures; the extra capture 8607803914 was not refunded.
+DUPLICATE_PAYMENT,PG103813,pay_GGr4yY3pfPseKX,1917.60,Order PG103813 has 2 successful captures; the extra capture pay_GGr4yY3pfPseKX was not refunded.
+PAID_ORDER_PAYMENT_FAILED,PG100439,,1198.50,Store order PG100439 is marked paid but has no successful capture.
+PAID_ORDER_PAYMENT_FAILED,PG101724,,809.10,Store order PG101724 is marked paid but has no successful capture.
+PAID_ORDER_PAYMENT_FAILED,PG102554,,460.75,Store order PG102554 is marked paid but has no successful capture.
+PAID_ORDER_PAYMENT_FAILED,PG102851,,1278.40,Store order PG102851 is marked paid but has no successful capture.
+PAID_ORDER_PAYMENT_FAILED,PG104737,,363.10,Store order PG104737 is marked paid but has no successful capture.
+PAYMENT_NOT_SETTLED,PG100231,3889041823,1017.45,Capture 3889041823 is older than the settlement grace period and does not appear in any settlement.
+PAYMENT_NOT_SETTLED,PG100579,pay_hwnQYMeXcZJwxB,958.40,Capture pay_hwnQYMeXcZJwxB is older than the settlement grace period and does not appear in any settlement.
+PAYMENT_NOT_SETTLED,PG101424,pay_kSghNrLCKVs4S6,1199.00,Capture pay_kSghNrLCKVs4S6 is older than the settlement grace period and does not appear in any settlement.
+PAYMENT_NOT_SETTLED,PG101879,9131261832,549.00,Capture 9131261832 is older than the settlement grace period and does not appear in any settlement.
+PAYMENT_NOT_SETTLED,PG103482,pay_ieYje6XD4pm9Cu,898.00,Capture pay_ieYje6XD4pm9Cu is older than the settlement grace period and does not appear in any settlement.
+PAYMENT_NOT_SETTLED,PG104059,pay_2N2bhMrvtEzbr5,799.00,Capture pay_2N2bhMrvtEzbr5 is older than the settlement grace period and does not appear in any settlement.
+PAYMENT_NOT_SETTLED,PG104827,7100124334,1098.00,Capture 7100124334 is older than the settlement grace period and does not appear in any settlement.
+AMOUNT_MISMATCH,PG100578,pay_wQ75QqRqp3UPEB,200.00,Capture pay_wQ75QqRqp3UPEB is ₹200.00 less than order total ₹718.20.
+AMOUNT_MISMATCH,PG100899,pay_XgMy97iRqejNAv,50.00,"Capture pay_XgMy97iRqejNAv is ₹50.00 less than order total ₹1,144.95."
+AMOUNT_MISMATCH,PG102267,pay_stp83vjUb24swy,200.00,Capture pay_stp83vjUb24swy is ₹200.00 less than order total ₹998.00.
+AMOUNT_MISMATCH,PG104207,pay_9cLuWvzasfAPLe,150.00,Capture pay_9cLuWvzasfAPLe is ₹150.00 less than order total ₹328.20.
+AMOUNT_MISMATCH,PG104690,4956225650,50.00,Capture 4956225650 is ₹50.00 less than order total ₹748.50.
+PAYMENT_WITHOUT_ORDER,PG914441,pay_CXph9AFMvSvTKw,499.00,Capture pay_CXph9AFMvSvTKw is for unknown order PG914441.
+PAYMENT_WITHOUT_ORDER,PG940139,pay_NTQaxis3kcnGTm,899.00,Capture pay_NTQaxis3kcnGTm is for unknown order PG940139.
+PAYMENT_WITHOUT_ORDER,PG941819,pay_RMwLqHeGLRyMDq,649.00,Capture pay_RMwLqHeGLRyMDq is for unknown order PG941819.
+PAYMENT_WITHOUT_ORDER,PG950081,pay_KsHhkpVJ2cyANK,499.00,Capture pay_KsHhkpVJ2cyANK is for unknown order PG950081.
+PAYMENT_WITHOUT_ORDER,PG953665,pay_5bvnNByBysqCRi,1098.00,Capture pay_5bvnNByBysqCRi is for unknown order PG953665.
+PAYMENT_WITHOUT_ORDER,PG986829,pay_Lr9HXVJYqVwKiR,649.00,Capture pay_Lr9HXVJYqVwKiR is for unknown order PG986829.

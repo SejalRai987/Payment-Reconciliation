@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Payment reconciliation</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f5f7fa; color: #1f2933; }
+    header { background: #153b5b; color: white; padding: 22px 32px; }
+    header h1 { margin: 0 0 8px 0; font-size: 24px; }
+    main { padding: 24px 32px 48px; max-width: 1180px; margin: auto; }
+    .cards { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-bottom: 24px; }
+    .card { background: white; border-radius: 8px; padding: 14px; box-shadow: 0 1px 4px #ccd4dc; }
+    .card strong { display: block; font-size: 18px; margin-top: 6px; }
+    .red { color: #b42318; }
+    .panel { background: white; border-radius: 8px; padding: 18px; margin-bottom: 20px; box-shadow: 0 1px 4px #ccd4dc; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px; border-bottom: 1px solid #dde3e8; text-align: left; vertical-align: top; }
+    th { background: #edf2f6; }
+    details summary { cursor: pointer; }
+    .filters { display: flex; gap: 12px; align-items: end; margin-bottom: 16px; }
+    label { display: flex; flex-direction: column; gap: 5px; font-size: 13px; }
+    input, select, button { padding: 8px; }
+    button { background: #153b5b; color: white; border: 0; border-radius: 4px; cursor: pointer; }
+    .priority-1 { color: #b42318; font-weight: bold; }
+    .priority-2 { color: #b54708; font-weight: bold; }
+    .priority-3 { color: #475467; font-weight: bold; }
+    .small { color: #667085; font-size: 13px; }
+    .upload-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Payment reconciliation</h1>
+    <div>Period {{ period }} · finance control dashboard</div>
+  </header>
+  <main>
+    <section class="cards">
+      <div class="card">Expected<strong>{{ summary.formatted.expected }}</strong></div>
+      <div class="card">Received<strong>{{ summary.formatted.received }}</strong></div>
+      <div class="card">In transit<strong>{{ summary.formatted.in_transit }}</strong></div>
+      <div class="card">Deductions<strong>{{ summary.formatted.deductions }}</strong></div>
+      <div class="card">Exceptions<strong>{{ summary.formatted.exceptions }}</strong></div>
+      <div class="card">Difference<strong class="{{ 'red' if summary.totals.difference != 0 else '' }}">{{ summary.formatted.difference }}</strong></div>
+    </section>
+
+    {% if summary.unexplained_items %}
+    <section class="panel">
+      <h2 class="red">Unexplained tie-out items</h2>
+      {% for item in summary.unexplained_items %}
+      <p class="red">{{ item.explanation }}</p>
+      <table>
+        <thead><tr><th>Component</th><th>Paise</th></tr></thead>
+        <tbody>
+          {% for key, value in item.details.items() %}
+          {% if key != 'formula' %}
+          <tr><td>{{ key }}</td><td>{{ value }}</td></tr>
+          {% endif %}
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="small">Formula: {{ item.details.formula }}</p>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    <section class="panel">
+      <h2>Exceptions</h2>
+      <form class="filters" method="get">
+        <input type="hidden" name="period" value="{{ period }}">
+        <label>Issue type
+          <select name="issue_type">
+            <option value="">All types</option>
+            {% for value in issue_types %}
+            <option value="{{ value }}" {{ 'selected' if issue_type == value else '' }}>{{ value }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Priority
+          <select name="priority">
+            <option value="">All priorities</option>
+            <option value="1" {{ 'selected' if priority == 1 else '' }}>1 - Money lost</option>
+            <option value="2" {{ 'selected' if priority == 2 else '' }}>2 - Money owed</option>
+            <option value="3" {{ 'selected' if priority == 3 else '' }}>3 - Data error</option>
+          </select>
+        </label>
+        <button type="submit">Filter</button>
+        <a href="/exceptions.csv?period={{ period }}">Download exceptions.csv</a>
+      </form>
+      <table>
+        <thead><tr><th>Issue type</th><th>Count</th><th>Amount</th><th>Priority</th><th>Details</th></tr></thead>
+        <tbody>
+        {% for issue, group in grouped.items() %}
+          <tr>
+            <td>{{ issue }}</td>
+            <td>{{ group.count }}</td>
+            <td>{{ format_rupees(group.amount) }}</td>
+            <td class="priority-{{ group.priority }}">{{ group.priority }}</td>
+            <td>
+              {% for item in group.rows %}
+              <details>
+                <summary>{{ item.order_id or '-' }} · {{ item.payment_id or '-' }} · {{ format_rupees(item.amount) }}</summary>
+                <p>{{ item.explanation }}</p>
+                <p class="small">Linked records:
+                  {% for key, value in item.linked.items() %}{{ key }}={{ value }}; {% endfor %}
+                </p>
+              </details>
+              {% endfor %}
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5">No exceptions match this filter.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>Upload a new month</h2>
+      <p class="small">Upload the nine CSV files. Re-uploading the same period is idempotent.</p>
+      <form action="/periods/{{ period }}/upload" method="post" enctype="multipart/form-data">
+        <label>Admin API key<input type="password" name="admin_api_key" required></label>
+        <div class="upload-grid">
+          {% for name in ['store_orders.csv','razorpay_payments.csv','cashfree_payments.csv','refunds.csv','chargebacks.csv','razorpay_settlements.csv','cashfree_settlements.csv','cod_remittances.csv','bank_statement.csv'] %}
+          <label>{{ name }}<input type="file" name="{{ name }}" accept=".csv" required></label>
+          {% endfor %}
+        </div>
+        <p><button type="submit">Upload and store</button></p>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Out-of-period items</h2>
+      <p>{{ summary.out_of_period_count }} payment records are outside this period and are excluded from exceptions.</p>
+      <table>
+        <thead><tr><th>Payment</th><th>Order</th><th>Created at</th><th>Sources</th></tr></thead>
+        <tbody>
+        {% for item in out_of_period %}
+          <tr><td>{{ item.payment_id }}</td><td>{{ item.order_id }}</td><td>{{ item.created_at }}</td><td>{{ item.sources|join(', ') }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel">
+      <h2>Webhook log</h2>
+      <p>Accepted: {{ webhook_counts.accepted }} · Duplicate: {{ webhook_counts.duplicate }} · Rejected: {{ webhook_counts.rejected }}</p>
+      <table>
+        <thead><tr><th>Event ID</th><th>Status</th><th>Received at</th></tr></thead>
+        <tbody>
+        {% for row in webhook_rows %}
+          <tr><td>{{ row.event_id }}</td><td>{{ row.status }}</td><td>{{ row.received_at }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>
