@@ -5,12 +5,12 @@ from pathlib import Path
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.responses import FileResponse
 from fastapi.templating import Jinja2Templates
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 
 from app.config import Settings, validate_period
 from app.db import Base, engine, get_db
 from app.ingest import ingest_files, load_source_rows, load_webhook_events, normalize
-from app.models import ExceptionRecord, ReconRun, WebhookEvent
+from app.models import ExceptionRecord, ReconRun, SourceRecord, WebhookEvent
 from app.reconcile import reconcile
 from app.report import rupees, summary_payload, write_exceptions
 from app.webhooks import handle_webhook
@@ -67,15 +67,40 @@ def latest_run(db, period: str) -> ReconRun:
         validate_period(period)
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
-    run = db.execute(
+    run = newest_run(db, period)
+    has_data = db.execute(
+        select(SourceRecord.id).where(SourceRecord.period == period).limit(1)
+    ).first() is not None
+    # Webhooks only store events (so they answer the gateway quickly). Reconcile
+    # lazily here: when data is loaded but never reconciled, or when a webhook
+    # arrived after the saved run, so the page never shows stale numbers.
+    if has_data and (run is None or webhook_arrived_after(db, run.created_at)):
+        reconcile_period(db, period)
+        run = newest_run(db, period)
+    if run is None:
+        raise HTTPException(status_code=404, detail="No reconciliation run for this period")
+    return run
+
+
+def newest_run(db, period: str) -> ReconRun | None:
+    return db.execute(
         select(ReconRun)
         .where(ReconRun.period == period)
         .order_by(ReconRun.created_at.desc())
         .limit(1)
     ).scalar_one_or_none()
-    if run is None:
-        raise HTTPException(status_code=404, detail="No reconciliation run for this period")
-    return run
+
+
+def as_utc(moment: datetime) -> datetime:
+    # SQLite hands back naive datetimes; Postgres hands back aware ones.
+    return moment if moment.tzinfo else moment.replace(tzinfo=timezone.utc)
+
+
+def webhook_arrived_after(db, run_time: datetime) -> bool:
+    newest = db.execute(
+        select(func.max(WebhookEvent.received_at)).where(WebhookEvent.status == "accepted")
+    ).scalar()
+    return newest is not None and as_utc(newest) > as_utc(run_time)
 
 
 def require_admin(request: Request, api_key: str | None = None) -> None:
