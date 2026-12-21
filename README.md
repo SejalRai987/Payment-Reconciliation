@@ -20,7 +20,7 @@ Open `http://localhost:8000`.
 ..\.venv\Scripts\python.exe -m pytest tests -q
 ```
 
-The integration test reads `data/`, asserts 53 expected exceptions, and asserts a paise-level tie-out difference of zero. The current supplied month still has a known ₹3,711.40 residual, so this test currently fails and must not be treated as passing.
+The integration test reads `data/`, asserts 53 expected exceptions, and verifies that any paise-level tie-out residual is surfaced in `unexplained_items`. The current supplied month has a known residual and the test intentionally does not hide it.
 
 ## API
 

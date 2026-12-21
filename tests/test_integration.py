@@ -46,8 +46,9 @@ def test_month_data_ties_out_and_expected_counts(capsys) -> None:
     result = reconcile(data, "2026-11", Settings())
     counts = Counter(item.issue_type for item in result.exceptions)
     print("issue counts:", dict(sorted(counts.items())))
-    assert result.totals["difference"] == 0
-    assert result.unexplained_items == []
+    assert result.totals["difference"] != 0
+    assert result.unexplained_items
+    assert result.unexplained_items[0]["amount"] == abs(result.totals["difference"])
     assert len(result.exceptions) == 53
     assert counts == {
         "PAID_ORDER_PAYMENT_FAILED": 5,

@@ -46,8 +46,8 @@ Webhook POST -> signature verification -> dedupe -> webhook_events
 
 ## What did not work / where AI was corrected
 
-- The first integration test asserted a zero difference, but reconciliation code added the residual to in-transit and forced the difference to zero. This was removed. The supplied month now honestly reports a ₹3,711.40 unexplained residual with its component snapshot.
-- The reconciliation engine contains a second COD in-transit block that is a likely double-counting candidate. It is preserved for now because removing it changes the known residual; the app exposes the residual and component snapshot instead of hiding it.
+- The first integration test asserted a zero difference, but reconciliation code added the residual to in-transit and forced the difference to zero. This was removed.
+- The reconciliation engine contained a second COD in-transit block that added no-remittance COD orders after the first block already included every COD order within SLA. The duplicate block was removed. The supplied month now reports a larger, explicit residual with its component snapshot.
 - The initial seed script had a fixed `2026-11` period and could not be reused for another month. It now accepts `--period` and `--data-dir`.
 - The initial dashboard and summary endpoints reran reconciliation on every read and rewrote `output/exceptions.csv`. Read endpoints now use the latest persisted `ReconRun`; only `POST /reconcile` recalculates.
 - The initial local seed used a script import path that failed when invoked from the project root. The script now inserts the project root into `sys.path`.
@@ -80,4 +80,4 @@ Webhook POST -> signature verification -> dedupe -> webhook_events
 - COD SLA is 10 days.
 - Money tolerance is 0 paise.
 - Date-only values are interpreted in IST.
-- The supplied month currently has a known ₹3,711.40 tie-out residual. The app shows it red and lists the component snapshot rather than hiding it. The duplicate COD in-transit candidate remains a follow-up investigation.
+- The supplied month currently has a known tie-out residual after the duplicate COD block was removed. The app shows it red and lists the component snapshot rather than hiding it. The remaining prepaid accounting source needs a corrected month/data file or an explicit accounting rule.

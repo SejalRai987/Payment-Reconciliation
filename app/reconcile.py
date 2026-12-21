@@ -357,13 +357,6 @@ def reconcile(data: NormalizedData, period: str, settings: Settings) -> Reconcil
         and order.delivered_at is not None
         and order.delivered_at + timedelta(days=settings.cod_sla_days) >= data.as_of
     )
-    in_transit += sum(
-        order.total for order in data.orders.values()
-        if order.payment_method == "cod"
-        and order.delivered_at is not None
-        and order.order_id not in remitted_orders
-        and order.delivered_at + timedelta(days=settings.cod_sla_days) >= data.as_of
-    )
     exception_amount = sum(item.amount for item in exceptions)
     difference = expected - deductions - received - in_transit - exception_amount
     unexplained_items = []
